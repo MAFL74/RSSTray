@@ -174,4 +174,19 @@
   <data name="ResizePopup" xml:space="preserve"><value>Resize notification</value></data>
   <data name="ResizeImage" xml:space="preserve"><value>Resize image</value></data>
   <data name="ResizeText" xml:space="preserve"><value>Resize text area</value></data>
+  <data name="PauseNotifications" xml:space="preserve"><value>Pause notifications</value></data>
+  <data name="HalfHour" xml:space="preserve"><value>30 minutes</value></data>
+  <data name="OneHour" xml:space="preserve"><value>1 hour</value></data>
+  <data name="ThreeHours" xml:space="preserve"><value>3 hours</value></data>
+  <data name="CustomHours" xml:space="preserve"><value>Custom…</value></data>
+  <data name="ResumeNotifications" xml:space="preserve"><value>Resume notifications</value></data>
+  <data name="PausedUntil" xml:space="preserve"><value>Notifications paused until {0:g}</value></data>
+  <data name="PauseHours" xml:space="preserve"><value>Hours (for example 1.5)</value></data>
+  <data name="InvalidPauseHours" xml:space="preserve"><value>Enter a duration between 1 minute and 8760 hours.</value></data>
+  <data name="UpdateApp" xml:space="preserve"><value>Update</value></data>
+  <data name="CheckingUpdate" xml:space="preserve"><value>Checking…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Version {0} · Build {1} · Up to date</value></data>
+  <data name="ConfirmUpdate" xml:space="preserve"><value>Download RSS Tray {1} from GitHub and start setup? You have {0}. RSS Tray will close after verification. Unsaved settings will be lost.</value></data>
+  <data name="DownloadingUpdate" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Update failed. {0}</value></data>
 </root>

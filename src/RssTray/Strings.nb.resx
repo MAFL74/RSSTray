@@ -62,7 +62,7 @@
   <data name="ActiveFeed" xml:space="preserve"><value>1 aktiv kilde</value></data>
   <data name="ActiveFeeds" xml:space="preserve"><value>{0} aktive kilder</value></data>
   <data name="Resume" xml:space="preserve"><value>Fortsett å sjekke</value></data>
-  <data name="Pause" xml:space="preserve"><value>Sett på pause</value></data>
+  <data name="Pause" xml:space="preserve"><value>Sett kildesjekk på pause</value></data>
   <data name="Enable" xml:space="preserve"><value>Slå på</value></data>
   <data name="Disable" xml:space="preserve"><value>Slå av</value></data>
   <data name="LastChecked" xml:space="preserve"><value>Sist sjekket {0:g}</value></data>
@@ -174,4 +174,19 @@
   <data name="ResizePopup" xml:space="preserve"><value>Endre varselstørrelse</value></data>
   <data name="ResizeImage" xml:space="preserve"><value>Endre bildestørrelse</value></data>
   <data name="ResizeText" xml:space="preserve"><value>Endre tekstboks</value></data>
+  <data name="PauseNotifications" xml:space="preserve"><value>Sett varsler på pause</value></data>
+  <data name="HalfHour" xml:space="preserve"><value>30 minutter</value></data>
+  <data name="OneHour" xml:space="preserve"><value>1 time</value></data>
+  <data name="ThreeHours" xml:space="preserve"><value>3 timer</value></data>
+  <data name="CustomHours" xml:space="preserve"><value>Egendefinert…</value></data>
+  <data name="ResumeNotifications" xml:space="preserve"><value>Gjenoppta varsler</value></data>
+  <data name="PausedUntil" xml:space="preserve"><value>Varsler på pause til {0:g}</value></data>
+  <data name="PauseHours" xml:space="preserve"><value>Timer (for eksempel 1,5)</value></data>
+  <data name="InvalidPauseHours" xml:space="preserve"><value>Angi en varighet mellom 1 minutt og 8760 timer.</value></data>
+  <data name="UpdateApp" xml:space="preserve"><value>Oppdater</value></data>
+  <data name="CheckingUpdate" xml:space="preserve"><value>Sjekker…</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Versjon {0} · Bygg {1} · Oppdatert</value></data>
+  <data name="ConfirmUpdate" xml:space="preserve"><value>Laste ned RSS Tray {1} fra GitHub og starte installasjonen? Du har {0}. RSS Tray lukkes etter at nedlastingen er kontrollert. Ulagrede innstillinger går tapt.</value></data>
+  <data name="DownloadingUpdate" xml:space="preserve"><value>Laster ned…</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Oppdateringen mislyktes. {0}</value></data>
 </root>

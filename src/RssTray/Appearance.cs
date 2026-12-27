@@ -94,7 +94,16 @@ internal sealed class Appearance(App app)
         menu.BackColor = menuSurface;
         menu.ForeColor = menuInk;
         foreach (Forms.ToolStripItem item in menu.Items)
+        {
             item.ForeColor = menuInk;
+            if (item is Forms.ToolStripMenuItem { HasDropDownItems: true } parent)
+            {
+                parent.DropDown.Renderer = menu.Renderer;
+                parent.DropDown.BackColor = menuSurface;
+                foreach (Forms.ToolStripItem child in parent.DropDownItems)
+                    child.ForeColor = menuInk;
+            }
+        }
     }
 
     private void Set(string key, Color color)

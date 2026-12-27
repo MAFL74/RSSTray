@@ -187,6 +187,31 @@ internal sealed class FeedDialog : FormDialog
 
 }
 
+internal sealed class PauseDurationDialog : FormDialog
+{
+    public TimeSpan Duration { get; private set; }
+
+    public PauseDurationDialog() : base(T("PauseNotifications"))
+    {
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        var hours = AddText(T("PauseHours"), "2");
+        Loaded += (_, _) => { hours.Focus(); hours.SelectAll(); };
+        AddButtons(() =>
+        {
+            var input = hours.Text.Trim().Replace(',', '.');
+            if (!double.TryParse(input, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value)
+                || !double.IsFinite(value) || value < 1.0 / 60 || value > 8760)
+            {
+                Error.Text = T("InvalidPauseHours");
+                hours.Focus();
+                return false;
+            }
+            Duration = TimeSpan.FromHours(value);
+            return true;
+        });
+    }
+}
+
 internal sealed record SettingsSelection(string Language, PopupOptions Popups, int HistoryLimit);
 
 internal sealed class SettingsDialog : FormDialog
@@ -568,7 +593,55 @@ internal sealed class SettingsDialog : FormDialog
             FontSize = 12
         };
         build.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
-        Fields.Children.Add(build);
+        var footer = new DockPanel();
+        var update = new Button { Content = T("UpdateApp"), MinWidth = 90 };
+        DockPanel.SetDock(update, Dock.Right);
+        footer.Children.Add(update);
+        footer.Children.Add(build);
+        Fields.Children.Add(footer);
+
+        var closing = new System.Threading.CancellationTokenSource();
+        Closed += (_, _) => { closing.Cancel(); closing.Dispose(); };
+        update.Click += async (_, _) =>
+        {
+            var token = closing.Token;
+            update.IsEnabled = false;
+            update.Content = T("CheckingUpdate");
+            Error.Text = "";
+            try
+            {
+                var release = await AppUpdate.CheckAsync(Version.Parse(BuildInfo.Version), token);
+                token.ThrowIfCancellationRequested();
+                if (release is null)
+                {
+                    build.Text = T("UpToDate", BuildInfo.Version, BuildInfo.Id);
+                    return;
+                }
+                if (MessageBox.Show(this, T("ConfirmUpdate", BuildInfo.Version, release.Version),
+                    "RSS Tray", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+                    return;
+                update.Content = T("DownloadingUpdate");
+                using var timeout = System.Threading.CancellationTokenSource.CreateLinkedTokenSource(token);
+                timeout.CancelAfter(TimeSpan.FromMinutes(5));
+                var path = await release.DownloadAsync(timeout.Token);
+                token.ThrowIfCancellationRequested();
+                using var installer = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path)
+                    { UseShellExecute = true });
+                if (installer is null)
+                    throw new InvalidOperationException();
+                app.Shutdown();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception ex)
+            {
+                Error.Text = T("UpdateFailed", ex.Message);
+            }
+            finally
+            {
+                update.Content = T("UpdateApp");
+                update.IsEnabled = true;
+            }
+        };
     }
 
     private ComboBox AddChoices(string label, string[] choices, int selectedIndex, Panel? panel = null)

@@ -16,6 +16,7 @@ internal sealed class AppState
     public string Language { get; set; } = "en";
     public AppearanceMode Theme { get; set; }
     public string? AccentColor { get; set; }
+    public DateTimeOffset? NotificationsPausedUntil { get; set; }
     public bool Paused { get; set; }
     public int HistoryLimit { get; set; } = 200;
     public string GlobalInclude { get; set; } = "";

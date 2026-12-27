@@ -32,6 +32,8 @@ public partial class App : Application
     private MainWindow dashboard = null!;
     private Forms.NotifyIcon? tray;
     private Forms.ToolStripMenuItem? pauseMenu;
+    private Forms.ToolStripMenuItem notificationMenu = null!;
+    private Forms.ToolStripItem resumeNotifications = null!;
     private Forms.ToolStripItem? checkMenu;
     private System.Drawing.Icon? trayIcon;
     private string? trayIconName;
@@ -135,6 +137,21 @@ public partial class App : Application
         AddMenuItem(menu, "LatestNotifications", ShowHistory);
         menu.Items.Add(new Forms.ToolStripSeparator());
         checkMenu = AddMenuItem(menu, "CheckNow", () => CheckFeeds(force: true));
+        notificationMenu = new Forms.ToolStripMenuItem();
+        menu.Items.Add(notificationMenu);
+        void AddDuration(string key, TimeSpan duration)
+        {
+            var item = notificationMenu.DropDownItems.Add(T(key), null, (_, _) => OnUi(() => PauseNotifications(duration)));
+            trayLabels.Add((item, key));
+        }
+        AddDuration("HalfHour", TimeSpan.FromMinutes(30));
+        AddDuration("OneHour", TimeSpan.FromHours(1));
+        AddDuration("ThreeHours", TimeSpan.FromHours(3));
+        var custom = notificationMenu.DropDownItems.Add(T("CustomHours"), null, (_, _) => OnUi(ChoosePauseDuration));
+        trayLabels.Add((custom, "CustomHours"));
+        resumeNotifications = notificationMenu.DropDownItems.Add(T("ResumeNotifications"), null,
+            (_, _) => OnUi(() => PauseNotifications(null)));
+        trayLabels.Add((resumeNotifications, "ResumeNotifications"));
         pauseMenu = new Forms.ToolStripMenuItem(T("Pause"), null, (_, _) => OnUi(TogglePause));
         menu.Items.Add(pauseMenu);
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -247,10 +264,34 @@ public partial class App : Application
         });
     }
 
+    private void ChoosePauseDuration()
+    {
+        var dialog = new PauseDurationDialog();
+        if (dialog.ShowDialog() == true)
+            PauseNotifications(dialog.Duration);
+    }
+
+    private void PauseNotifications(TimeSpan? duration)
+    {
+        State.NotificationsPausedUntil = duration is { } span ? DateTimeOffset.UtcNow.Add(span) : null;
+        if (duration.HasValue)
+        {
+            recapStarted = false;
+            popup?.Close();
+        }
+        Save();
+        RefreshPresence();
+    }
+
     private void RefreshPresence()
     {
         if (Exiting)
             return;
+        if (State.NotificationsPausedUntil <= DateTimeOffset.UtcNow)
+        {
+            State.NotificationsPausedUntil = null;
+            Save();
+        }
         var isAway = sessionUnavailable || sessionDisconnected || ScreenSaver.IsRunning;
         if (isAway)
         {
@@ -263,7 +304,7 @@ public partial class App : Application
             return;
         }
         away = false;
-        if (State.Paused || recapStarted)
+        if (State.Paused || State.NotificationsPausedUntil.HasValue || recapStarted)
             return;
         var pending = VisibleHistory.Where(item => item.PendingRecap && item.Unread && !IsMuted(item)).ToArray();
         if (pending.Length == 0)
@@ -361,6 +402,7 @@ public partial class App : Application
         feed.DiscoveredName = snapshot.Title;
         feed.Website = snapshot.Website;
         var now = DateTimeOffset.UtcNow;
+        var buffering = away || State.NotificationsPausedUntil.HasValue;
         var recapping = popup?.IsRecap == true;
         var notifications = feed.Initialized
             ? snapshot.Items.Where(item => !known.Contains(item.Key) && Matches(feed, item) &&
@@ -368,7 +410,7 @@ public partial class App : Application
                 .OrderByDescending(item => item.Published)
                 .Take(State.HistoryLimit)
                 .Select(item => new Notification(feed.Id, feed.DisplayName, item, now,
-                    Unread: true, PendingRecap: !feed.MuteNotifications && (away || recapping), Website: feed.Website))
+                    Unread: true, PendingRecap: !feed.MuteNotifications && (buffering || recapping), Website: feed.Website))
                 .ToArray()
             : [];
 
@@ -401,7 +443,7 @@ public partial class App : Application
         }
         State.History.InsertRange(0, notifications);
         TrimHistory();
-        if (notifications.Length > 0 && !away && !feed.MuteNotifications)
+        if (notifications.Length > 0 && !buffering && !feed.MuteNotifications)
         {
             if (recapping)
                 popup?.AppendRecap(notifications, State.History);
@@ -619,8 +661,11 @@ public partial class App : Application
 
     private void Refresh()
     {
+        var until = State.NotificationsPausedUntil?.ToLocalTime();
+        notificationMenu.Text = until.HasValue ? T("PausedUntil", until.Value) : T("PauseNotifications");
+        resumeNotifications.Visible = until.HasValue;
         if (tray is not null)
-            tray.Text = State.Paused ? T("TrayPaused") : "RSS Tray";
+            tray.Text = State.Paused ? T("TrayPaused") : until.HasValue ? "RSS Tray – " + notificationMenu.Text : "RSS Tray";
         if (pauseMenu is not null)
             pauseMenu.Text = T(State.Paused ? "Resume" : "Pause");
         if (checkMenu is not null)
